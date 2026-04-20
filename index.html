@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>VanBerto's — Palavras Cruzadas de Informática 💻</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{--bg:#050b18;--cyan:#00e5ff;--cell:40px;}
+html,body{width:100%;min-height:100%;background:var(--bg);font-family:'Nunito',sans-serif;color:#fff;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 15% 15%,rgba(0,229,255,.15),transparent 55%),
+    radial-gradient(ellipse at 85% 85%,rgba(0,100,180,.15),transparent 55%),
+    linear-gradient(160deg,#020610,#05091a,#060420);}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(1.5px 1.5px at 12% 18%,rgba(0,229,255,.55),transparent),
+    radial-gradient(1px 1px at 35% 62%,rgba(0,255,200,.4),transparent),
+    radial-gradient(2px 2px at 58% 8%,rgba(0,229,255,.45),transparent),
+    radial-gradient(1px 1px at 80% 40%,rgba(100,220,255,.5),transparent),
+    radial-gradient(1px 1px at 20% 88%,rgba(0,200,255,.4),transparent);
+  animation:twinkle 4s ease-in-out infinite alternate;}
+@keyframes twinkle{0%{opacity:.4;}100%{opacity:1;}}
+#app{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:10px 8px 30px;gap:12px;min-height:100vh;}
+header{width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;
+  background:linear-gradient(180deg,rgba(4,8,24,.98),rgba(8,14,34,.95));
+  border:1px solid rgba(0,229,255,.22);border-radius:16px;padding:8px 14px;
+  backdrop-filter:blur(14px);box-shadow:0 4px 24px rgba(0,0,0,.5);}
+.htitle{font-family:'Boogaloo',cursive;font-size:clamp(13px,3.5vw,20px);color:var(--cyan);white-space:nowrap;}
+.hinfo{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+#timer{font-family:'Boogaloo',cursive;font-size:clamp(12px,3vw,17px);color:#fff;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:3px 10px;}
+#score{font-family:'Boogaloo',cursive;font-size:clamp(11px,2.8vw,15px);color:var(--cyan);}
+.hbtn{position:relative;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  color:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  touch-action:manipulation;transition:all .15s;flex-shrink:0;}
+.hbtn:active{transform:scale(.86);}
+.hbtn .badge{position:absolute;top:-4px;right:-4px;background:#0077cc;color:#fff;
+  font-size:9px;font-family:'Nunito',sans-serif;font-weight:900;min-width:15px;height:15px;
+  border-radius:8px;display:flex;align-items:center;justify-content:center;line-height:1;padding:0 2px;}
+#activeClueBanner{width:100%;max-width:960px;
+  background:linear-gradient(135deg,rgba(0,150,200,.13),rgba(0,180,220,.08));
+  border:1.5px solid rgba(0,180,220,.32);border-radius:14px;padding:8px 12px;
+  display:none;line-height:1.4;box-shadow:0 4px 18px rgba(0,0,0,.2);}
+#activeClueBanner .clue-dir{display:inline-block;font-family:'Boogaloo',cursive;
+  font-size:clamp(9px,2.2vw,11px);padding:2px 8px;border-radius:20px;margin-right:5px;
+  font-weight:700;letter-spacing:.5px;vertical-align:middle;}
+#activeClueBanner .clue-dir.across{background:rgba(0,180,220,.28);color:#7dd3fc;}
+#activeClueBanner .clue-dir.down{background:rgba(0,200,160,.28);color:#6ee7b7;}
+#activeClueBanner .clue-main{font-family:'Boogaloo',cursive;font-size:clamp(12px,3vw,15px);color:#fff;}
+#activeClueBanner .word-pattern{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap;}
+#activeClueBanner .wp-cell{width:clamp(20px,4.5vw,26px);height:clamp(20px,4.5vw,26px);
+  border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font-family:'Boogaloo',cursive;font-size:clamp(11px,2.8vw,15px);font-weight:900;text-transform:uppercase;line-height:1;}
+#activeClueBanner .wp-cell.filled{background:rgba(16,185,129,.22);border:1.5px solid rgba(16,185,129,.45);color:#6ee7b7;}
+#activeClueBanner .wp-cell.empty{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);color:rgba(255,255,255,.2);}
+#activeClueBanner .wp-cell.current{background:rgba(0,229,255,.14);border:1.5px solid rgba(0,229,255,.45);color:var(--cyan);}
+#mainArea{width:100%;max-width:960px;display:flex;flex-direction:column;gap:12px;}
+@media(min-width:680px){
+  #mainArea{flex-direction:row;align-items:flex-start;}
+  #gridWrap{flex:1;min-width:0;}
+  #cluesPanel{width:210px;flex-shrink:0;}
+}
+#gridWrap{background:rgba(3,10,30,.97);border:2px solid rgba(0,229,255,.2);
+  border-radius:18px;padding:12px;overflow:hidden;
+  box-shadow:0 12px 48px rgba(0,0,0,.5),inset 0 1px 0 rgba(0,229,255,.07);}
+#gridScaler{display:inline-block;transform-origin:top left;}
+#cwGrid{display:inline-grid;gap:2px;position:relative;}
+.cw-cell{width:var(--cell);height:var(--cell);position:relative;border-radius:4px;overflow:hidden;}
+.cw-cell.black{background:rgba(2,6,18,.75);}
+.cw-cell.white{background:#f0f4ff;border:1.5px solid #b8c4d8;cursor:pointer;
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.12);transition:background .15s,border-color .2s;}
+.cw-cell.white.word-active{background:#dbeafe;border-color:#3b82f6;}
+.cw-cell.white.active{background:#e0f7ff;border-color:#00b8d9;}
+.cw-cell.white.correct{background:#d1fae5;border-color:#10b981;}
+.cw-cell.white.cell-pop{animation:cellPop .35s ease;}
+@keyframes cellPop{0%{transform:scale(1);}40%{transform:scale(1.18);box-shadow:0 0 10px rgba(0,229,255,.5);}100%{transform:scale(1);}}
+.cw-cell.white.wrong-flash{animation:wrongShake .4s ease;}
+@keyframes wrongShake{0%,100%{transform:translateX(0);background:#f0f4ff;}20%{transform:translateX(-3px);background:#fee2e2;}40%{transform:translateX(3px);background:#fecaca;}60%{transform:translateX(-2px);background:#fee2e2;}80%{transform:translateX(2px);background:#f0f4ff;}}
+.cw-cell input{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:none;outline:none;
+  font-family:'Boogaloo',cursive;font-size:clamp(14px,3.5vw,20px);font-weight:900;text-align:center;
+  text-transform:uppercase;color:#1e293b;caret-color:transparent;cursor:pointer;padding-top:7px;-webkit-user-select:none;}
+.cw-num{position:absolute;top:1px;left:2px;font-size:8px;font-family:'Boogaloo',cursive;color:#64748b;line-height:1;z-index:2;pointer-events:none;}
+#cluesPanel{background:rgba(3,10,30,.97);border:2px solid rgba(0,229,255,.18);
+  border-radius:18px;padding:12px;max-height:72vh;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:rgba(0,229,255,.25) transparent;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);}
+#cluesPanel::-webkit-scrollbar{width:4px;}
+#cluesPanel::-webkit-scrollbar-thumb{background:rgba(0,229,255,.25);border-radius:2px;}
+.clue-section h3{font-family:'Boogaloo',cursive;color:var(--cyan);font-size:clamp(12px,3vw,15px);margin-bottom:7px;letter-spacing:.4px;}
+.clue-item{display:flex;gap:6px;align-items:flex-start;padding:4px 7px;border-radius:9px;cursor:pointer;transition:background .15s;margin-bottom:2px;}
+.clue-item:hover,.clue-item.active{background:rgba(0,180,220,.16);}
+.clue-item.correct{opacity:.45;}
+.clue-num{font-family:'Boogaloo',cursive;color:var(--cyan);font-size:12px;min-width:20px;flex-shrink:0;}
+.clue-txt{font-family:'Nunito',sans-serif;font-size:clamp(10px,2.5vw,12px);color:rgba(255,255,255,.7);line-height:1.35;}
+.clue-txt.correct{text-decoration:line-through;color:rgba(0,200,83,.65);}
+#vbCompanion{width:100%;max-width:960px;display:flex;align-items:flex-start;gap:6px;padding:0 4px;}
+#vbChar{width:60px;flex-shrink:0;animation:vbIdle 3s ease-in-out infinite;filter:drop-shadow(0 3px 12px rgba(0,229,255,.4));}
+@keyframes vbIdle{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+@keyframes vbCelebrate{0%{transform:translateY(0)rotate(0);}20%{transform:translateY(-14px)rotate(-8deg);}40%{transform:translateY(0)rotate(8deg);}60%{transform:translateY(-10px)rotate(-5deg);}80%{transform:translateY(0)rotate(3deg);}100%{transform:translateY(0)rotate(0);}}
+@keyframes vbWaveHand{0%,100%{transform:rotate(0);}25%{transform:rotate(-25deg);}50%{transform:rotate(0);}75%{transform:rotate(-25deg);}}
+@keyframes waveVB{0%{transform:rotate(0);}25%{transform:rotate(-18deg);}50%{transform:rotate(0);}75%{transform:rotate(-18deg);}100%{transform:rotate(0);}}
+@keyframes vbBlink{0%,92%,100%{transform:scaleY(0);}95%{transform:scaleY(1);}}
+@keyframes vbf{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+@keyframes vbd{0%{transform:translateY(0);}15%{transform:translateY(-16px)rotate(-12deg);}30%{transform:translateY(0);}45%{transform:translateY(-16px)rotate(12deg);}60%{transform:translateY(0);}100%{transform:translateY(0);}}
+#vbBubble{background:linear-gradient(145deg,rgba(3,12,36,.94),rgba(5,16,44,.92));
+  border:1.5px solid rgba(0,229,255,.38);border-radius:16px;padding:9px 14px;
+  font-family:'Boogaloo',cursive;color:var(--cyan);font-size:clamp(11px,2.8vw,13px);
+  line-height:1.5;position:relative;max-width:360px;margin-top:5px;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);animation:bubblePop .35s ease-out;}
+@keyframes bubblePop{0%{transform:scale(.85);opacity:0;}100%{transform:scale(1);opacity:1;}}
+#vbBubble::before{content:'';position:absolute;left:-10px;top:13px;width:0;height:0;
+  border-top:6px solid transparent;border-bottom:6px solid transparent;border-right:10px solid rgba(0,229,255,.38);}
+#vbBubble::after{content:'';position:absolute;left:-7px;top:14px;width:0;height:0;
+  border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:8px solid rgba(4,14,40,.93);}
+.movl{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;}
+.mbg{position:absolute;inset:0;background:rgba(1,3,12,.93);backdrop-filter:blur(14px);}
+.mcard{position:relative;z-index:1;
+  background:linear-gradient(155deg,rgba(3,12,36,.98),rgba(2,6,18,.98));
+  border:2px solid rgba(0,229,255,.28);border-radius:24px;
+  padding:clamp(18px,5vw,32px) clamp(20px,6vw,40px);
+  text-align:center;width:min(420px,95%);
+  box-shadow:0 0 80px rgba(0,150,220,.10),0 24px 60px rgba(0,0,0,.65);}
+.mcard h2{font-family:'Boogaloo',cursive;color:var(--cyan);font-size:clamp(18px,5.5vw,30px);margin-bottom:8px;}
+.mcard p{color:rgba(255,255,255,.55);font-size:clamp(11px,2.8vw,14px);line-height:1.75;margin-bottom:12px;}
+.mscore{font-family:'Boogaloo',cursive;font-size:clamp(40px,11vw,60px);color:var(--cyan);text-shadow:0 0 30px rgba(0,229,255,.65);line-height:1;}
+.bplay{font-family:'Boogaloo',cursive;background:linear-gradient(135deg,#006bb3,#00acc1);
+  border:none;color:#fff;font-size:clamp(15px,4vw,20px);padding:11px 36px;border-radius:50px;
+  cursor:pointer;box-shadow:0 6px 26px rgba(0,150,220,.4);margin-top:12px;transition:transform .1s;touch-action:manipulation;}
+.bplay:active{transform:scale(.95);}
+.bsec{font-family:'Boogaloo',cursive;background:rgba(255,255,255,.05);
+  border:1.5px solid rgba(255,255,255,.13);color:rgba(255,255,255,.55);
+  font-size:clamp(12px,3.2vw,15px);padding:8px 22px;border-radius:50px;
+  cursor:pointer;margin-top:8px;display:inline-block;touch-action:manipulation;}
+.diff-row{display:flex;gap:7px;justify-content:center;margin-bottom:14px;flex-wrap:wrap;}
+.dbtn{font-family:'Boogaloo',cursive;font-size:clamp(10px,2.5vw,12px);
+  padding:7px 12px;border-radius:16px;border:2px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);color:rgba(255,255,255,.45);cursor:pointer;
+  transition:all .2s;line-height:1.3;touch-action:manipulation;}
+.dbtn.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,.07);}
+.credit{color:rgba(255,255,255,.16);font-size:10px;margin-top:14px;font-family:'Boogaloo',cursive;}
+.stars-row{display:flex;gap:5px;justify-content:center;margin:8px 0 4px;}
+.star{font-size:clamp(26px,7vw,40px);opacity:.2;transition:all .4s;filter:grayscale(1);}
+.star.earned{opacity:1;filter:grayscale(0);animation:starPop .5s ease backwards;}
+.star:nth-child(2).earned{animation-delay:.15s;}
+.star:nth-child(3).earned{animation-delay:.3s;}
+@keyframes starPop{0%{transform:scale(0)rotate(-30deg);opacity:0;}60%{transform:scale(1.3)rotate(5deg);}100%{transform:scale(1)rotate(0);opacity:1;}}
+#confettiCanvas{position:fixed;inset:0;z-index:60;pointer-events:none;}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <span class="htitle">💻 VanBerto's — Informática Segura</span>
+  <div class="hinfo">
+    <span id="score">0/0 ✅</span>
+    <span id="timer">00:00</span>
+    <button class="hbtn" onclick="useHint()" title="Dica">💡<span class="badge" id="hintBadge">3</span></button>
+    <button class="hbtn" onclick="eraseCell()" title="Apagar">⌫</button>
+    <button class="hbtn" id="btnSnd" onclick="sndOn=!sndOn;this.textContent=sndOn?'🔊':'🔇'">🔊</button>
+    <button class="hbtn" onclick="showStart()">🏠</button>
+  </div>
+</header>
+
+<div id="activeClueBanner"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<div id="vbCompanion" style="display:none;">
+  <div id="vbChar">
+    <svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="vbgC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f7ff"/><stop offset="100%" stop-color="#b3e8fc"/></linearGradient>
+        <linearGradient id="vvgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#00b8d9"/></linearGradient>
+      </defs>
+      <circle cx="40" cy="42" r="34" fill="rgba(0,229,255,.10)"/>
+      <rect x="18" y="32" width="44" height="30" rx="13" fill="url(#vbgC)"/>
+      <circle cx="40" cy="48" r="7" fill="#78909c"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vbgC)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vvgC)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="#e0f7ff" opacity="0.9" style="transform-origin:40px 23px;animation:vbBlink 5s ease-in-out infinite;"/>
+      <circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#00e5ff" stroke-width="2"/>
+      <circle cx="40" cy="3" r="2.5" fill="#00e5ff"/>
+      <rect x="11" y="35" width="7" height="20" rx="3.5" fill="#cfd8dc"/>
+      <rect id="vbWaveArm" x="62" y="35" width="7" height="20" rx="3.5" fill="#cfd8dc" style="transform-origin:65.5px 35px;animation:waveVB 1.5s ease-in-out infinite;"/>
+      <rect x="22" y="60" width="12" height="8" rx="3" fill="#1f2937"/>
+      <rect x="46" y="60" width="12" height="8" rx="3" fill="#1f2937"/>
+      <g id="vbStars" style="opacity:0;transition:opacity .3s;">
+        <text x="2" y="14" font-size="10" fill="#00e5ff">⭐</text><text x="67" y="10" font-size="8" fill="#00e5ff">✨</text>
+        <text x="8" y="72" font-size="9" fill="#00e5ff">✨</text><text x="63" y="70" font-size="10" fill="#00e5ff">⭐</text>
+      </g>
+    </svg>
+  </div>
+  <div id="vbBubble"><span id="vbBubbleText">Vamos lá! Descobre as palavras de informática! 💻</span></div>
+</div>
+
+<div id="mainArea">
+  <div id="gridWrap"><div id="gridScaler"><div id="cwGrid"></div></div></div>
+  <div id="cluesPanel">
+    <div class="clue-section"><h3>➡️ Horizontal</h3><div id="acrossClues"></div></div>
+    <div class="clue-section" style="margin-top:12px;"><h3>⬇️ Vertical</h3><div id="downClues"></div></div>
+  </div>
+</div>
+</div>
+
+<!-- MODAL INÍCIO -->
+<div class="movl" id="startMod">
+  <div class="mbg"></div>
+  <div class="mcard">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;">
+      <div style="width:52px;animation:vbf 3s ease-in-out infinite;filter:drop-shadow(0 3px 10px rgba(0,229,255,.4));">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="vbgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f7ff"/><stop offset="100%" stop-color="#b3e8fc"/></linearGradient>
+            <linearGradient id="vvgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#00b8d9"/></linearGradient>
+          </defs>
+          <circle cx="40" cy="40" r="34" fill="rgba(0,229,255,.10)"/>
+          <rect x="18" y="28" width="44" height="30" rx="13" fill="url(#vbgS)"/>
+          <circle cx="40" cy="44" r="7" fill="#78909c"/>
+          <rect x="22" y="8" width="36" height="26" rx="13" fill="url(#vbgS)"/>
+          <rect x="26" y="13" width="28" height="16" rx="8" fill="url(#vvgS)"/>
+          <rect x="26" y="13" width="28" height="16" rx="8" fill="#e0f7ff" opacity="0.9" style="transform-origin:40px 21px;animation:vbBlink 5s ease-in-out infinite;"/>
+          <circle cx="33" cy="21" r="2.5" fill="#0f172a"/><circle cx="47" cy="21" r="2.5" fill="#0f172a"/>
+          <line x1="40" y1="8" x2="40" y2="2" stroke="#00e5ff" stroke-width="2"/>
+          <circle cx="40" cy="1" r="2.5" fill="#00e5ff"/>
+          <rect x="11" y="33" width="7" height="20" rx="3.5" fill="#cfd8dc"/>
+          <rect x="62" y="33" width="7" height="20" rx="3.5" fill="#cfd8dc" style="transform-origin:65.5px 43px;animation:waveVB 1.5s ease-in-out infinite;"/>
+          <rect x="22" y="56" width="12" height="8" rx="3" fill="#1f2937"/>
+          <rect x="46" y="56" width="12" height="8" rx="3" fill="#1f2937"/>
+        </svg>
+      </div>
+      <div style="background:rgba(3,12,36,.90);border:1.5px solid rgba(0,229,255,.36);border-radius:13px;padding:8px 11px;font-family:'Boogaloo',cursive;color:#00e5ff;font-size:12px;max-width:170px;line-height:1.45;">
+        Olá! Sou o VanBerto's!<br>Aprende sobre<br>Informática Segura!
+      </div>
+    </div>
+    <h2>💻 Palavras Cruzadas<br>Informática Segura</h2>
+    <p>Preenche as palavras cruzadas<br>sobre Informática e Internet Mais Segura!<br>Usa as pistas para te ajudar. 🔒</p>
+    <div class="diff-row">
+      <button class="dbtn on" id="d1" onclick="setDiff(1)">😊 Fácil<br><small>7 palavras</small></button>
+      <button class="dbtn" id="d2" onclick="setDiff(2)">⚡ Normal<br><small>8 palavras</small></button>
+      <button class="dbtn" id="d3" onclick="setDiff(3)">🔥 Difícil<br><small>9 palavras</small></button>
+    </div>
+    <button class="bplay" onclick="startGame()">✏️ Jogar!</button>
+    <p class="credit">Professora: Vanda Várzea</p>
+  </div>
+</div>
+
+<!-- MODAL FIM -->
+<div class="movl" id="endMod" style="display:none;">
+  <div class="mbg"></div>
+  <div class="mcard">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;">
+      <div style="width:52px;filter:drop-shadow(0 3px 10px rgba(0,229,255,.4));animation:vbd .85s ease infinite;">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="vbgE" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f7ff"/><stop offset="100%" stop-color="#b3e8fc"/></linearGradient>
+            <linearGradient id="vvgE" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#00b8d9"/></linearGradient>
+          </defs>
+          <circle cx="40" cy="40" r="34" fill="rgba(0,229,255,.10)"/>
+          <rect x="18" y="28" width="44" height="30" rx="13" fill="url(#vbgE)"/>
+          <circle cx="40" cy="44" r="7" fill="#78909c"/>
+          <rect x="22" y="8" width="36" height="26" rx="13" fill="url(#vbgE)"/>
+          <rect x="26" y="13" width="28" height="16" rx="8" fill="url(#vvgE)"/>
+          <rect x="26" y="13" width="28" height="16" rx="8" fill="#e0f7ff" opacity="0.9" style="transform-origin:40px 21px;animation:vbBlink 5s ease-in-out infinite;"/>
+          <circle cx="33" cy="21" r="2.5" fill="#0f172a"/><circle cx="47" cy="21" r="2.5" fill="#0f172a"/>
+          <line x1="40" y1="8" x2="40" y2="2" stroke="#00e5ff" stroke-width="2"/>
+          <circle cx="40" cy="1" r="2.5" fill="#00e5ff"/>
+          <rect x="11" y="33" width="7" height="20" rx="3.5" fill="#cfd8dc"/>
+          <rect x="62" y="33" width="7" height="20" rx="3.5" fill="#cfd8dc" style="transform-origin:65.5px 43px;animation:waveVB 1.5s ease-in-out infinite;"/>
+          <rect x="22" y="56" width="12" height="8" rx="3" fill="#1f2937"/>
+          <rect x="46" y="56" width="12" height="8" rx="3" fill="#1f2937"/>
+        </svg>
+      </div>
+      <div id="endVbMsg" style="background:rgba(3,12,36,.90);border:1.5px solid rgba(0,229,255,.36);border-radius:13px;padding:8px 11px;font-family:'Boogaloo',cursive;color:#00e5ff;font-size:12px;max-width:170px;line-height:1.45;">Parabéns! 🎉</div>
+    </div>
+    <h2 id="endTitle">Parabéns!</h2>
+    <div class="stars-row">
+      <span class="star" id="star1">⭐</span><span class="star" id="star2">⭐</span><span class="star" id="star3">⭐</span>
+    </div>
+    <div class="mscore" id="endTime">00:00</div>
+    <p id="endTxt"></p>
+    <button class="bplay" onclick="startGame()">🔄 Jogar outra vez</button>
+    <br><button class="bsec" onclick="showStart()">🏠 Início</button>
+    <p class="credit">Professora: Vanda Várzea</p>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// VOCABULÁRIO — word sem acentos, display com acentos
+// ═══════════════════════════════════════════════════════
+const ALL_ENTRIES=[
+  {word:'INTERNET',  display:'INTERNET',  clue:'Rede global de comunicação que liga milhões de computadores'},
+  {word:'VIRUS',     display:'VÍRUS',     clue:'Código que se replica e se propaga de ficheiro em ficheiro'},
+  {word:'RATO',      display:'RATO',      clue:'Periférico de entrada que se desloca sobre uma superfície'},
+  {word:'REDE',      display:'REDE',      clue:'Infraestrutura local que liga dispositivos para partilhar recursos'},
+  {word:'CURSOR',    display:'CURSOR',    clue:'Símbolo no ecrã que indica a posição de escrita ou seleção'},
+  {word:'ECRA',      display:'ECRÃ',      clue:'Superfície de visualização de um dispositivo digital'},
+  {word:'TECLADO',   display:'TECLADO',   clue:'Periférico com teclas usado para escrever e dar comandos'},
+  {word:'SPAM',      display:'SPAM',      clue:'Mensagem não solicitada enviada em massa por correio eletrónico'},
+  {word:'PERFIL',    display:'PERFIL',    clue:'Página pessoal numa rede social com as tuas informações'},
+  {word:'MALWARE',   display:'MALWARE',   clue:'Software malicioso que causa danos no sistema informático'},
+  {word:'PHISHING',  display:'PHISHING',  clue:'Esquema para roubar dados pessoais com páginas ou emails falsos'},
+  {word:'LIGACAO',   display:'LIGAÇÃO',   clue:'Conexão estabelecida entre dois dispositivos ou redes'},
+  {word:'FICHEIRO',  display:'FICHEIRO',  clue:'Documento ou arquivo guardado no computador'},
+  {word:'BACKUP',    display:'BACKUP',    clue:'Cópia de segurança de ficheiros para não os perder'},
+  {word:'SENHA',     display:'SENHA',     clue:'Palavra-passe secreta para aceder a uma conta digital'},
+  {word:'ANTIVIRUS', display:'ANTIVÍRUS', clue:'Programa que deteta e remove software malicioso do sistema'},
+  {word:'HACKER',    display:'HACKER',    clue:'Pessoa que tenta aceder ilegalmente a sistemas informáticos'},
+  {word:'SMISHING',   display:'SMISHING',   clue:'Ataque de phishing feito por SMS'},
+  {word:'CIBERCRIME', display:'CIBERCRIME', clue:'Crime praticado através de meios informáticos'},
+  {word:'RANSOMWARE', display:'RANSOMWARE', clue:'Software que encripta ficheiros e exige resgate'},
+  {word:'FIREWALL',   display:'FIREWALL',   clue:'Barreira de segurança que controla o tráfego de rede'},
+];
+
+// ═══════════════════════════════════════════════════════
+// PUZZLES — todos os cruzamentos validados por algoritmo
+//
+// FÁCIL (7 palavras) — ANTIVIRUS horizontal na linha 5:
+//   ANTIVIRUS across (5,0)
+//   MALWARE down (1,0): A(5,0)✓   INTERNET down (3,2): T(5,2)✓
+//   VIRUS  down (5,4): V(5,4)✓   FIREWALL down (3,6): R(5,6)✓
+//   SPAM   down (5,8): S(5,8)✓   RATO across (10,0): T(10,2)✓ com INTERNET
+//
+// NORMAL (8 palavras) — ANTIVIRUS horizontal na linha 10:
+//   ANTIVIRUS across (10,0)
+//   MALWARE down (6,0): A(10,0)✓   INTERNET down (3,2): T(10,2)✓
+//   VIRUS  down (10,4): V(10,4)✓  CURSOR   down (5,6): R(10,6)✓
+//   SPAM   down (10,8): S(10,8)✓
+//   REDE   across (7,6): R(7,6)✓ com CURSOR
+//   ECRA   across (12,2): R(12,4)✓ com VIRUS
+//
+// DIFÍCIL (11 palavras) = Normal + CIBERCRIME + SMISHING + PHISHING
+// ═══════════════════════════════════════════════════════
+const PUZZLES={
+  1:[
+    {id:1,word:'ANTIVIRUS',row:5, col:0,dir:'across'},
+    {id:2,word:'MALWARE',  row:1, col:0,dir:'down'},
+    {id:3,word:'INTERNET', row:3, col:2,dir:'down'},
+    {id:4,word:'VIRUS',    row:5, col:4,dir:'down'},
+    {id:5,word:'FIREWALL', row:3, col:6,dir:'down'},
+    {id:6,word:'SPAM',     row:5, col:8,dir:'down'},
+    {id:7,word:'RATO',     row:10,col:0,dir:'across'},
+  ],
+  2:[
+    {id:1, word:'ANTIVIRUS',row:10,col:0,dir:'across'},
+    {id:2, word:'MALWARE',  row:6, col:0,dir:'down'},
+    {id:3, word:'INTERNET', row:3, col:2,dir:'down'},
+    {id:4, word:'VIRUS',    row:10,col:4,dir:'down'},
+    {id:5, word:'CURSOR',   row:5, col:6,dir:'down'},
+    {id:6, word:'SPAM',     row:10,col:8,dir:'down'},
+    {id:7, word:'REDE',     row:7, col:6,dir:'across'},
+    {id:8, word:'ECRA',     row:12,col:2,dir:'across'},
+  ],
+  3:[
+    {id:1,  word:'ANTIVIRUS',  row:10,col:0,dir:'across'},
+    {id:2,  word:'MALWARE',    row:6, col:0,dir:'down'},
+    {id:3,  word:'INTERNET',   row:3, col:2,dir:'down'},
+    {id:4,  word:'VIRUS',      row:10,col:4,dir:'down'},
+    {id:5,  word:'CURSOR',     row:5, col:6,dir:'down'},
+    {id:6,  word:'SPAM',       row:10,col:8,dir:'down'},
+    {id:7,  word:'REDE',       row:7, col:6,dir:'across'},
+    {id:8,  word:'ECRA',       row:12,col:2,dir:'across'},
+    {id:9,  word:'CIBERCRIME', row:5, col:6,dir:'across'},
+    {id:10, word:'SMISHING',   row:8, col:6,dir:'across'},
+    {id:11, word:'PHISHING',   row:11,col:8,dir:'across'},
+  ],
+};
+
+// ── Estado ──
+let diff=1,puzzle=[],gridData={},cells={},activeEntry=null,solvedEntries=[];
+let timerInterval=null,elapsed=0,hintsUsed=0,maxHints=3,sndOn=true;
+
+function setDiff(d){diff=d;[1,2,3].forEach(i=>document.getElementById('d'+i).classList.toggle('on',i===d));}
+function showStart(){stopTimer();document.getElementById('startMod').style.display='flex';document.getElementById('endMod').style.display='none';showVBCompanion(false);}
+function startTimer(){clearInterval(timerInterval);elapsed=0;timerInterval=setInterval(()=>{elapsed++;const m=Math.floor(elapsed/60),s=elapsed%60;document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');},1000);}
+function stopTimer(){clearInterval(timerInterval);}
+
+function buildPuzzle(){
+  puzzle=JSON.parse(JSON.stringify(PUZZLES[diff]));
+  solvedEntries=[];gridData={};
+  let maxR=0,maxC=0;
+  puzzle.forEach(e=>{const l=e.word.length;e.dir==='across'?(maxR=Math.max(maxR,e.row),maxC=Math.max(maxC,e.col+l-1)):(maxR=Math.max(maxR,e.row+l-1),maxC=Math.max(maxC,e.col));});
+  const ROWS=maxR+1,COLS=maxC+1;
+  puzzle.forEach(e=>{
+    const ed=ALL_ENTRIES.find(x=>x.word===e.word);
+    const disp=ed?ed.display:e.word;
+    for(let i=0;i<e.word.length;i++){
+      const r=e.dir==='across'?e.row:e.row+i,c=e.dir==='across'?e.col+i:e.col,key=r+','+c;
+      if(!gridData[key]){gridData[key]={letter:e.word[i],displayLetter:disp[i],entries:[],userInput:'',r,c};}
+      else{
+        // At intersections: if the two display chars differ, keep the plain (unaccented) letter
+        // so the cell doesn't show an accent that belongs only to one of the crossing words
+        if(disp[i]!==gridData[key].displayLetter){
+          gridData[key].displayLetter=e.word[i]; // base letter, no accent
+        }
+      }
+      gridData[key].entries.push({entry:e,pos:i});
+    }
+  });
+  let num=1;const numbering={};
+  for(let r=0;r<=maxR;r++)for(let c=0;c<=maxC;c++){
+    const key=r+','+c;if(!gridData[key])continue;
+    const sa=puzzle.some(e=>e.dir==='across'&&e.row===r&&e.col===c);
+    const sd=puzzle.some(e=>e.dir==='down'&&e.row===r&&e.col===c);
+    if(sa||sd){numbering[key]=num;puzzle.forEach(e=>{if(e.row===r&&e.col===c)e.num=num;});num++;}
+  }
+  renderGrid(ROWS,COLS,numbering);renderClues();updateScore();
+}
+
+function renderGrid(ROWS,COLS,numbering){
+  const g=document.getElementById('cwGrid');
+  g.style.gridTemplateColumns=`repeat(${COLS},var(--cell))`;
+  g.innerHTML='';cells={};
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const div=document.createElement('div');div.className='cw-cell';const key=r+','+c;
+    if(gridData[key]){
+      div.classList.add('white');
+      if(numbering[key]){const n=document.createElement('span');n.className='cw-num';n.textContent=numbering[key];div.appendChild(n);}
+      const inp=document.createElement('input');
+      inp.maxLength=1;inp.autocomplete='off';inp.autocorrect='off';inp.autocapitalize='characters';inp.spellcheck=false;
+      inp.dataset.r=r;inp.dataset.c=c;
+      inp.addEventListener('focus',()=>onCellFocus(r,c));
+      inp.addEventListener('input',ev=>onInput(ev,r,c));
+      inp.addEventListener('keydown',ev=>onKeyDown(ev,r,c));
+      inp.addEventListener('click',()=>onCellClick(r,c));
+      div.appendChild(inp);cells[key]=div;
+    }else{div.classList.add('black');}
+    g.appendChild(div);
+  }
+}
+
+function renderClues(){
+  const ac=document.getElementById('acrossClues'),dn=document.getElementById('downClues');
+  ac.innerHTML='';dn.innerHTML='';
+  const lk={};ALL_ENTRIES.forEach(e=>{if(!lk[e.word])lk[e.word]=e.clue;});
+  puzzle.filter(e=>e.dir==='across').sort((a,b)=>a.num-b.num).forEach(e=>ac.appendChild(buildClueItem(e,lk[e.word]||e.word)));
+  puzzle.filter(e=>e.dir==='down').sort((a,b)=>a.num-b.num).forEach(e=>dn.appendChild(buildClueItem(e,lk[e.word]||e.word)));
+}
+function buildClueItem(e,clue){
+  const div=document.createElement('div');const solved=solvedEntries.includes(e.id);
+  div.className='clue-item'+(solved?' correct':'');div.id='clue-'+e.dir+'-'+e.id;
+  div.innerHTML=`<span class="clue-num">${e.num}${e.dir==='across'?'→':'↓'}</span><span class="clue-txt${solved?' correct':''}">${clue} (${e.word.length})</span>`;
+  div.addEventListener('click',()=>focusEntry(e));return div;
+}
+
+let lastClickedCell=null;
+function onCellClick(r,c){
+  const key=r+','+c;if(!gridData[key])return;
+  const entries=getEntriesAt(r,c);if(!entries.length)return;
+  if(entries.length===1){focusEntry(entries[0],r,c);}
+  else{
+    if(lastClickedCell===key&&activeEntry){const other=entries.find(e=>e.id!==activeEntry.id);if(other){focusEntry(other,r,c);lastClickedCell=key;return;}}
+    const same=entries.find(e=>activeEntry&&e.dir===activeEntry.dir);
+    focusEntry(same||entries[0],r,c);
+  }
+  lastClickedCell=key;
+}
+function onCellFocus(r,c){
+  const key=r+','+c;if(!gridData[key]||!activeEntry)return;
+  const entries=getEntriesAt(r,c);
+  if(!entries.find(e=>e.id===activeEntry.id)){const same=entries.find(e=>activeEntry&&e.dir===activeEntry.dir);const entry=same||entries[0];if(entry)focusEntry(entry,r,c);}
+}
+function getEntriesAt(r,c){const key=r+','+c;if(!gridData[key])return[];return gridData[key].entries.map(e=>e.entry);}
+
+function focusEntry(entry,focusR,focusC){
+  activeEntry=entry;highlightEntry(entry);
+  const ed=ALL_ENTRIES.find(e=>e.word===entry.word);
+  const clueText=ed?ed.clue:entry.word;
+  const banner=document.getElementById('activeClueBanner');
+  banner.style.display='block';
+  const dc=entry.dir==='across'?'across':'down';
+  const dl=entry.dir==='across'?'➡️ Horizontal':'⬇️ Vertical';
+  banner.innerHTML=`<div class="clue-main"><span class="clue-dir ${dc}">${dl}</span><span>${entry.num}</span> ${clueText} <span style="color:rgba(255,255,255,.3)">(${entry.word.length})</span></div><div class="word-pattern" id="wordPattern"></div>`;
+  updateWordPattern();speak(clueText);
+  document.querySelectorAll('.clue-item').forEach(el=>el.classList.remove('active'));
+  const cel=document.getElementById('clue-'+entry.dir+'-'+entry.id);
+  if(cel){cel.classList.add('active');cel.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  let tR=focusR??entry.row,tC=focusC??entry.col;
+  if(focusR==null){for(let i=0;i<entry.word.length;i++){const r=entry.dir==='across'?entry.row:entry.row+i,c=entry.dir==='across'?entry.col+i:entry.col;if(!gridData[r+','+c]?.userInput){tR=r;tC=c;break;}}}
+  const inp=getInput(tR,tC);if(inp)setTimeout(()=>inp.focus(),10);
+}
+
+function updateWordPattern(){
+  if(!activeEntry)return;const wp=document.getElementById('wordPattern');if(!wp)return;
+  const focused=document.activeElement;
+  const fR=focused?.dataset?.r!=null?parseInt(focused.dataset.r):null;
+  const fC=focused?.dataset?.c!=null?parseInt(focused.dataset.c):null;
+  let html='';
+  for(let i=0;i<activeEntry.word.length;i++){
+    const r=activeEntry.dir==='across'?activeEntry.row:activeEntry.row+i,c=activeEntry.dir==='across'?activeEntry.col+i:activeEntry.col;
+    const d=gridData[r+','+c];const raw=d?.userInput||'';
+    const letter=raw?(raw===d.letter?d.displayLetter:raw):'';
+    const cls=(r===fR&&c===fC)?'current':letter?'filled':'empty';
+    html+=`<div class="wp-cell ${cls}">${letter||'·'}</div>`;
+  }
+  wp.innerHTML=html;
+}
+
+function highlightEntry(entry){
+  document.querySelectorAll('.cw-cell.white').forEach(el=>el.classList.remove('active','word-active'));
+  for(let i=0;i<entry.word.length;i++){const r=entry.dir==='across'?entry.row:entry.row+i,c=entry.dir==='across'?entry.col+i:entry.col;const el=cells[r+','+c];if(el)el.classList.add('word-active');}
+}
+function getInput(r,c){const el=cells[r+','+c];return el?el.querySelector('input'):null;}
+function stripAccents(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+
+function onInput(ev,r,c){
+  const inp=ev.target;
+  let val=inp.value.replace(/[^a-zA-ZÀ-ú]/g,'').toUpperCase().slice(-1);
+  const norm=stripAccents(val);
+  const d=gridData[r+','+c];
+  if(d){d.userInput=norm;inp.value=(norm===d.letter)?d.displayLetter:norm;}
+  checkCellCorrect(r,c);if(norm)advanceCursor(r,c);
+  updateScore();updateWordPattern();
+}
+
+function onKeyDown(ev,r,c){
+  if(ev.key==='Backspace'){
+    const d=gridData[r+','+c];
+    if(d&&d.userInput){d.userInput='';const inp=getInput(r,c);if(inp)inp.value='';checkCellCorrect(r,c);updateScore();}
+    else retreatCursor(r,c);
+    updateWordPattern();ev.preventDefault();
+  }
+  else if(ev.key==='ArrowRight'){moveDir(r,c,0,1,'across');ev.preventDefault();}
+  else if(ev.key==='ArrowLeft'){moveDir(r,c,0,-1,'across');ev.preventDefault();}
+  else if(ev.key==='ArrowDown'){moveDir(r,c,1,0,'down');ev.preventDefault();}
+  else if(ev.key==='ArrowUp'){moveDir(r,c,-1,0,'down');ev.preventDefault();}
+  else if(ev.key==='Enter'||ev.key===' '){
+    const entries=getEntriesAt(r,c);
+    if(entries.length>1){const other=entries.find(e=>e.id!==activeEntry?.id);if(other)focusEntry(other,r,c);}
+    ev.preventDefault();
+  }
+}
+
+function moveDir(r,c,dr,dc,pDir){
+  if(activeEntry&&activeEntry.dir!==pDir){const match=getEntriesAt(r,c).find(e=>e.dir===pDir);if(match){focusEntry(match,r,c);return;}}
+  const nr=r+dr,nc=c+dc;if(cells[nr+','+nc])getInput(nr,nc)?.focus();
+}
+
+function advanceCursor(r,c){
+  if(!activeEntry)return;
+  const dr=activeEntry.dir==='down'?1:0,dc=activeEntry.dir==='across'?1:0;
+  let nr=r+dr,nc=c+dc;
+  while(cells[nr+','+nc]){
+    const key=nr+','+nc;
+    if(!gridData[key]?.entries.some(e=>e.entry.id===activeEntry.id))break;
+    if(!gridData[key]?.userInput){getInput(nr,nc)?.focus();return;}
+    nr+=dr;nc+=dc;
+  }
+  if(isEntrySolved(activeEntry)){checkEntrySolved(activeEntry);goToNextEntry();}
+  else{for(let i=0;i<activeEntry.word.length;i++){const er=activeEntry.dir==='across'?activeEntry.row:activeEntry.row+i,ec=activeEntry.dir==='across'?activeEntry.col+i:activeEntry.col,d=gridData[er+','+ec];if(d&&d.userInput!==d.letter){getInput(er,ec)?.focus();return;}}}
+}
+
+function retreatCursor(r,c){
+  if(!activeEntry)return;
+  const dr=activeEntry.dir==='down'?-1:0,dc=activeEntry.dir==='across'?-1:0;
+  const nr=r+dr,nc=c+dc,key=nr+','+nc;
+  if(cells[key]&&gridData[key]?.entries.some(e=>e.entry.id===activeEntry.id)){
+    gridData[key].userInput='';const inp=getInput(nr,nc);if(inp){inp.value='';inp.focus();}
+    checkCellCorrect(nr,nc);updateScore();
+  }
+}
+
+function goToNextEntry(){
+  if(!activeEntry)return;
+  const sorted=[...puzzle].sort((a,b)=>a.num-b.num||(a.dir==='across'?-1:1));
+  const idx=sorted.findIndex(e=>e.id===activeEntry.id);
+  for(let i=1;i<=sorted.length;i++){const next=sorted[(idx+i)%sorted.length];if(!solvedEntries.includes(next.id)){focusEntry(next);return;}}
+}
+
+function checkCellCorrect(r,c){
+  const key=r+','+c,d=gridData[key],el=cells[key];if(!d||!el)return;
+  const inp=getInput(r,c);
+  if(d.userInput===d.letter){
+    if(inp)inp.value=d.displayLetter;
+    if(!el.classList.contains('correct')){el.classList.add('correct');el.classList.remove('cell-pop');void el.offsetWidth;el.classList.add('cell-pop');}
+  }else{
+    el.classList.remove('correct');
+    if(d.userInput&&d.userInput!==d.letter){el.classList.remove('wrong-flash');void el.offsetWidth;el.classList.add('wrong-flash');setTimeout(()=>el.classList.remove('wrong-flash'),450);}
+  }
+  if(activeEntry)checkEntrySolved(activeEntry);
+  getEntriesAt(r,c).forEach(e=>checkEntrySolved(e));
+}
+
+function checkEntrySolved(entry){
+  if(!isEntrySolved(entry)||solvedEntries.includes(entry.id))return;
+  solvedEntries.push(entry.id);
+  const ed=ALL_ENTRIES.find(e=>e.word===entry.word);
+  speak('Muito bem! '+(ed?ed.display:entry.word));
+  const cel=document.getElementById('clue-'+entry.dir+'-'+entry.id);
+  if(cel){cel.classList.add('correct');cel.querySelector('.clue-txt')?.classList.add('correct');}
+  vbOnWordSolved();updateScore();
+  if(solvedEntries.length===puzzle.length)setTimeout(endGame,600);
+}
+
+function isEntrySolved(entry){
+  for(let i=0;i<entry.word.length;i++){
+    const r=entry.dir==='across'?entry.row:entry.row+i,c=entry.dir==='across'?entry.col+i:entry.col;
+    const d=gridData[r+','+c];if(!d||d.userInput!==entry.word[i])return false;
+  }
+  return true;
+}
+
+function updateScore(){document.getElementById('score').textContent=solvedEntries.length+'/'+puzzle.length+' ✅';}
+
+function speak(txt){
+  if(!sndOn)return;
+  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='pt-PT';u.rate=0.84;u.pitch=1.05;const vs=window.speechSynthesis.getVoices();const pt=vs.find(v=>v.lang==='pt-PT')||vs.find(v=>v.lang.startsWith('pt'));if(pt)u.voice=pt;window.speechSynthesis.speak(u);}catch(e){}
+}
+window.speechSynthesis?.getVoices();
+
+function scaleGrid(){
+  const scaler=document.getElementById('gridScaler'),wrap=document.getElementById('gridWrap'),grid=document.getElementById('cwGrid');
+  if(!scaler||!grid)return;
+  scaler.style.transform='scale(1)';scaler.style.width='';scaler.style.height='';
+  const gW=grid.scrollWidth,gH=grid.scrollHeight;if(!gW||!gH)return;
+  const avail=wrap.clientWidth-24;
+  const scale=Math.min(1,avail/gW);
+  scaler.style.transform=`scale(${scale})`;scaler.style.transformOrigin='top left';
+  scaler.style.width=gW+'px';scaler.style.height=(gH*scale)+'px';
+  wrap.style.height=(gH*scale+24)+'px';
+}
+window.addEventListener('resize',scaleGrid);
+
+function startGame(){
+  document.getElementById('startMod').style.display='none';
+  document.getElementById('endMod').style.display='none';
+  document.getElementById('activeClueBanner').style.display='none';
+  activeEntry=null;solvedEntries=[];hintsUsed=0;
+  maxHints=diff===1?3:diff===2?4:5;
+  updateHintBadge();buildPuzzle();setTimeout(scaleGrid,50);
+  startTimer();showVBCompanion(true);vbSetMsg(vbRandom(VB_MSGS_START));
+  setTimeout(()=>{const f=puzzle.find(e=>e.num===1);if(f)focusEntry(f);},100);
+}
+
+function updateHintBadge(){const rem=maxHints-hintsUsed;const b=document.getElementById('hintBadge');b.textContent=rem;b.style.background=rem>0?'#0077cc':'#64748b';}
+
+function endGame(){
+  stopTimer();showVBCompanion(false);
+  const m=Math.floor(elapsed/60),s=elapsed%60,ts=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  document.getElementById('endTime').textContent=ts;
+  const spw=elapsed/puzzle.length,pen=hintsUsed*.5;
+  let stars=3;if(spw>20)stars=2;if(spw>40)stars=1;stars=Math.max(1,Math.round(stars-pen));
+  for(let i=1;i<=3;i++)document.getElementById('star'+i).classList.toggle('earned',i<=stars);
+  const titles=['','Bom trabalho! 👏','Muito bem! 🎉','Excelente! 🏆'];
+  const vbMsgs=['','Nada mau! 👍<br>Continua a aprender!','Fantástico! 🎉<br>Sabes muito sobre<br>informática segura!','Incrível! 🌟<br>Resultado perfeito!'];
+  document.getElementById('endTitle').textContent=titles[stars];
+  const note=hintsUsed>0?' ('+hintsUsed+' dica'+(hintsUsed>1?'s':'')+' usada'+(hintsUsed>1?'s':'')+')':'';
+  document.getElementById('endTxt').textContent='Completaste '+puzzle.length+' palavras em '+ts+'!'+note;
+  document.getElementById('endVbMsg').innerHTML=vbMsgs[stars];
+  document.getElementById('endMod').style.display='flex';
+  launchConfetti();
+}
+
+const VB_MSGS_START=['Vamos lá! Escolhe uma palavra para começar! 💪','Descobre as palavras de informática! 💻','Estou aqui para te ajudar! Boa sorte! 🔒','Aprende enquanto jogas! Informática segura! 🛡️'];
+const VB_MSGS_SOLVE=['Boa! Acertaste! 🎉','Muito bem! Continua assim! 💪','Excelente! Sabes mesmo! ⭐','Fantástico! Que craque digital! 🏆','Isso mesmo! Estás a arrasar! 🔥','Incrível! Mais uma! 🌟','Palavra correta! Segurança garantida! 🛡️'];
+const VB_MSGS_HALF=['Já vais a meio! Não pares agora! 🚀','Metade feita! Estás quase lá! 💫'];
+const VB_MSGS_ALMOST=['Falta tão pouco! Força! 🏁','Quase lá! Só mais um bocadinho! 😄'];
+
+function showVBCompanion(show){document.getElementById('vbCompanion').style.display=show?'flex':'none';}
+function vbSetMsg(txt){document.getElementById('vbBubbleText').textContent=txt;const p=document.getElementById('vbBubble');p.style.animation='none';p.offsetHeight;p.style.animation='bubblePop .35s ease-out';}
+function vbCelebrate(){const ch=document.getElementById('vbChar'),arm=document.getElementById('vbWaveArm'),st=document.getElementById('vbStars');ch.style.animation='vbCelebrate .7s ease';arm.style.animation='vbWaveHand .6s ease-in-out 2';st.style.opacity='1';setTimeout(()=>{ch.style.animation='vbIdle 3s ease-in-out infinite';arm.style.animation='';st.style.opacity='0';},1800);}
+function vbRandom(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function vbOnWordSolved(){const ratio=solvedEntries.length/puzzle.length;if(ratio>=1)return;if(ratio>=.85)vbSetMsg(vbRandom(VB_MSGS_ALMOST));else if(Math.abs(ratio-.5)<.08&&solvedEntries.length>1)vbSetMsg(vbRandom(VB_MSGS_HALF));else vbSetMsg(vbRandom(VB_MSGS_SOLVE));vbCelebrate();}
+
+function useHint(){
+  if(!activeEntry)return;
+  if(hintsUsed>=maxHints){vbSetMsg('Já usaste todas as dicas! 😅');return;}
+  for(let i=0;i<activeEntry.word.length;i++){
+    const r=activeEntry.dir==='across'?activeEntry.row:activeEntry.row+i,c=activeEntry.dir==='across'?activeEntry.col+i:activeEntry.col;
+    const d=gridData[r+','+c];
+    if(d&&d.userInput!==d.letter){d.userInput=d.letter;const inp=getInput(r,c);if(inp)inp.value=d.displayLetter;checkCellCorrect(r,c);updateScore();hintsUsed++;updateHintBadge();updateWordPattern();vbSetMsg('Aqui tens uma ajuda! 💡');speak(d.displayLetter);return;}
+  }
+}
+
+function eraseCell(){
+  if(!activeEntry)return;
+  const focused=document.activeElement;
+  if(focused&&focused.tagName==='INPUT'&&focused.dataset.r!=null){
+    const r=parseInt(focused.dataset.r),c=parseInt(focused.dataset.c),d=gridData[r+','+c];
+    if(d){d.userInput='';focused.value='';checkCellCorrect(r,c);updateScore();updateWordPattern();}
+  }
+}
+
+function launchConfetti(){
+  const canvas=document.getElementById('confettiCanvas');const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const colors=['#00e5ff','#006bb3','#00acc1','#10b981','#7c3aed','#f97316','#38bdf8','#ffd600'];
+  const pieces=Array.from({length:120},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height*-1-20,w:Math.random()*8+4,h:Math.random()*5+3,color:colors[Math.floor(Math.random()*colors.length)],vy:Math.random()*3+2,vx:(Math.random()-.5)*2,rot:Math.random()*360,rv:(Math.random()-.5)*8,opacity:1}));
+  let frame=0;(function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);let alive=false;pieces.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;if(frame>90)p.opacity=Math.max(0,p.opacity-.015);if(p.opacity<=0)return;alive=true;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.globalAlpha=p.opacity;ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});frame++;if(alive&&frame<220)requestAnimationFrame(draw);else ctx.clearRect(0,0,canvas.width,canvas.height);})();
+}
+
+showStart();
+</script>
+</body>
+</html>
